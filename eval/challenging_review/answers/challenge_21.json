@@ -1,0 +1,124 @@
+{
+  "case": {
+    "id": "challenge_21",
+    "category": "evidence_design",
+    "topic_id": "42858544",
+    "kind": "paper",
+    "query": "Is the daidzein-derivative evidence against mutant EGFR based on computational predictions or a clinical treatment trial?",
+    "target_id": "42858544",
+    "support_field": "abstract",
+    "support_quotes": [
+      "using computational approaches",
+      "requiring rigorous experimental validation"
+    ],
+    "source_text": "Lung cancer (LC) continues to be the foremost cause of cancer-related deaths worldwide. However, resistance to epidermal growth factor receptor(EGFR) tyrosine kinase inhibitors in non-small cell lung cancer (NSCLC) poses serious challenges to current treatments, and there is a need to identify small molecules to counteract this resistance.\nThis study aims to identify novel small molecules targeting a mutant EGFR kinase construct containing (L858R/T790M/V948R) using computational approaches.\nAn integrated computational workflow, i.e., Lipinski's Rule of five, ADMET profiling, density functional theory, molecular docking, and molecular dynamics (MD) simulation, was used to screen potential molecules from an initial library of 88 compounds from the PubChem database.\nMolecular docking studies have shown that daidzein compounds have more favorable docking scores (-9.84 to -8.98\u202fkcal/mol) than the co-crystallized ligand (-7.60\u202fkcal/mol). The molecular docking results were further examined using MD simulations and post-MD analysis. These compounds showed a variable predicted ADMET profile, with compound 1 displaying the most favorable profile. Electrostatic potential and frontier molecular orbitals have been calculated to explore the potential reactive sites and molecular stability. Moreover, based on MM/PBSA analysis, the binding free energy for compound 1 is -194.07\u202fkJ/mol, as compared to the reference compound -71.13\u202fkJ/mol, thereby demonstrating its enhanced binding affinity towards the target protein.\nThese findings support further investigation of daidzein derivatives as potential inhibitors of mutant EGFR in NSCLC, whereas compound 1 is a putative lead candidate requiring rigorous experimental validation.",
+    "label_type": "assistant source-checked development known-item; other documents unjudged"
+  },
+  "result": {
+    "query": "Is the daidzein-derivative evidence against mutant EGFR based on computational predictions or a clinical treatment trial?",
+    "answer": "The evidence regarding daidzein derivatives as potential inhibitors of mutant EGFR is based on computational predictions rather than a clinical treatment trial. A study (PMID: 42858544) utilized computational approaches, including molecular docking and molecular dynamics simulations, to evaluate the binding affinity of daidzein derivatives against a mutant EGFR kinase construct. The findings indicated favorable docking scores and binding free energy, suggesting that these compounds could be effective against mutant EGFR, but they require further experimental validation. There is currently no clinical trial evidence specifically assessing daidzein derivatives against mutant EGFR. \n\nIn contrast, there is a clinical trial (NCT06905197) assessing an oral EGFR inhibitor, DZD6008, in patients with advanced NSCLC with EGFR mutations, but this does not involve daidzein derivatives.\n\n---\n> [!NOTE]\n> **Knowledge Graph Guardrail: PASSED**\n> - Verified Trials: 1 confirmed in Neo4j (NCT06905197)",
+    "guardrail_status": "PASSED",
+    "guardrail_banner": "> [!NOTE]\n> **Knowledge Graph Guardrail: PASSED**\n> - Verified Trials: 1 confirmed in Neo4j (NCT06905197)",
+    "trace_id": "trace_0d931b22cc5b",
+    "total_latency_ms": 5278.55,
+    "latencies": [
+      {
+        "step_name": "hybrid_retrieval",
+        "duration_ms": 3043.67
+      },
+      {
+        "step_name": "prompt_assembly",
+        "duration_ms": 0.08
+      },
+      {
+        "step_name": "llm_synthesis",
+        "duration_ms": 2050.49
+      },
+      {
+        "step_name": "self_rag_guardrail",
+        "duration_ms": 184.11
+      }
+    ],
+    "verified_trials": [
+      "NCT06905197"
+    ],
+    "verified_interactions": [],
+    "retrieved_ncts": [
+      "NCT06905197",
+      "NCT06813365",
+      "NCT07699328",
+      "NCT06863818",
+      "NCT07287904",
+      "NCT06685718",
+      "NCT07079475",
+      "NCT07070440"
+    ],
+    "retrieved_pmids": [
+      "42858544",
+      "42770465",
+      "42295691",
+      "41622600",
+      "42561559",
+      "42893668",
+      "42926325",
+      "42588620",
+      "42723470",
+      "42667515"
+    ],
+    "evaluation_sample": {
+      "user_input": "Is the daidzein-derivative evidence against mutant EGFR based on computational predictions or a clinical treatment trial?",
+      "response": "The evidence regarding daidzein derivatives as potential inhibitors of mutant EGFR is based on computational predictions rather than a clinical treatment trial. A study (PMID: 42858544) utilized computational approaches, including molecular docking and molecular dynamics simulations, to evaluate the binding affinity of daidzein derivatives against a mutant EGFR kinase construct. The findings indicated favorable docking scores and binding free energy, suggesting that these compounds could be effective against mutant EGFR, but they require further experimental validation. There is currently no clinical trial evidence specifically assessing daidzein derivatives against mutant EGFR. \n\nIn contrast, there is a clinical trial (NCT06905197) assessing an oral EGFR inhibitor, DZD6008, in patients with advanced NSCLC with EGFR mutations, but this does not involve daidzein derivatives.",
+      "retrieved_contexts": [
+        "QUERY INTERPRETATION (routing information, not source evidence):\n{\"schema_version\":\"1\",\"intent\":\"literature\",\"normalized_query\":\"Is the daidzein-derivative evidence against mutant EGFR based on computational predictions or a clinical treatment trial?\",\"entities\":[{\"mention\":\"EGFR\",\"kind\":\"genes\",\"canonical_name\":null,\"role\":\"drug_target\",\"polarity\":\"positive\"},{\"mention\":\"daidzein-derivative\",\"kind\":\"drugs\",\"canonical_name\":null,\"role\":\"intervention\",\"polarity\":\"positive\"}],\"constraints\":[],\"preferred_sections\":[\"LITERATURE_ABSTRACT\"],\"ambiguities\":[{\"mention\":\"EGFR\",\"reason\":\"No validated vocabulary mapping\",\"candidates\":[],\"question\":null,\"blocking\":false},{\"mention\":\"daidzein-derivative\",\"reason\":\"No validated vocabulary mapping\",\"candidates\":[],\"question\":null,\"blocking\":false}],\"warnings\":[],\"source\":\"llm\"}\nRETRIEVAL LIMITATIONS:\nGraph vocabulary matching is incomplete; unresolved query terms remain in dense search.\nDrug-target and publication-mention links do not establish patient eligibility or therapeutic effect.\nUnresolved term \"EGFR\": No validated vocabulary mapping\nUnresolved term \"daidzein-derivative\": No validated vocabulary mapping\nPatient biomarker or eligibility scope is unsupported by discovery links; graph discovery skipped.\nUnsupported or uncertain role for \"EGFR\"; graph discovery skipped.\nUnsupported or uncertain role for \"daidzein-derivative\"; graph discovery skipped.\nUnresolved query interpretation; graph discovery skipped.\n### 1. STRUCTURED DISCOVERY RECORDS (SOURCE RELATIONS; NOT ELIGIBILITY VERDICTS)\nNo direct multi-hop graph paths matched the query entities.\n\n### 2. CLINICAL TRIAL TEXT EVIDENCE (VECTOR CHUNKS)\n[1] Document: NCT06905197 (TRIAL_OVERVIEW) - Similarity Score: 0.8108\nTrial [NCT06905197]: A Multinational Study Assessing an Oral EGFR Inhibitor, DZD6008 in Patients Who Have Advanced NSCLC With EGFR Mutations (TIAN-SHAN1)\nPhase: PHASE1 | Status: RECRUITING | Sex: ALL\nConditions: Non Small Cell Lung Cancer\nInterventions: DZD6008, Sunvozertinib\nSummary: This study is designed to evaluate safety and anti-tumor activity of DZD6008 in patients with advanced NSCLC with EGFR mutations.\nPrimary Endpoints:\n- Part A: To assess safety and tolerability\n- Part A: To assess safety and tolerability\n- Part B: To assess anti-tumor activity\n\n\n### 3. RESEARCH LITERATURE EVIDENCE (PUBMED ABSTRACTS)\n[1] PubMed PMID 42858544 - Similarity Score: 0.8996\nResearch Paper [PMID: 42858544] (2027): Daidzein derivatives as potential inhibitors of mutant EGFR in non-small cell lung cancer: A computational study supported by molecular docking, DFT, molecular dynamics simulations, and MM/PBSA techniques.\nKey Medical Topics: Molecular Dynamics Simulation, Isoflavones, Molecular Docking Simulation, ErbB Receptors, Carcinoma, Non-Small-Cell Lung, Humans\nAbstract:\nLung cancer (LC) continues to be the foremost cause of cancer-related deaths worldwide. However, resistance to epidermal growth factor receptor(EGFR) tyrosine kinase inhibitors in non-small cell lung cancer (NSCLC) poses serious challenges to current treatments, and there is a need to identify small molecules to counteract this resistance.\nThis study aims to identify novel small molecules targeting a mutant EGFR kinase construct containing (L858R/T790M/V948R) using computational approaches.\nAn integrated computational workflow, i.e., Lipinski's Rule of five, ADMET profiling, density functional theory, molecular docking, and molecular dynamics (MD) simulation, was used to screen potential molecules from an initial library of 88 compounds from the PubChem database.\nMolecular docking studies have shown that daidzein compounds have more favorable docking scores (-9.84 to -8.98\u202fkcal/mol) than the co-crystallized ligand (-7.60\u202fkcal/mol). The molecular docking results were further examined using MD simulations and post-MD analysis. These compounds showed a variable predicted ADMET profile, with compound 1 displaying the most favorable profile. Electrostatic potential and frontier molecular orbitals have been calculated to explore the potential reactive sites and molecular stability. Moreover, based on MM/PBSA analysis, the binding free energy for compound 1 is -194.07\u202fkJ/mol, as compared to the reference compound -71.13\u202fkJ/mol, thereby demonstrating its enhanced binding affinity towards the target protein.\nThese findings support further investigation of daidzein derivatives as potential inhibitors of mutant EGFR in NSCLC, whereas compound 1 is a putative lead candidate requiring rigorous experimental validation.\n\n[2] PubMed PMID 42770465 - Similarity Score: 0.8299\nResearch Paper [PMID: 42770465] (2026): AI-Driven precision targeted therapy for EGFR-mutant non-small cell lung cancer: From therapeutic evolution and resistance mechanisms to intelligent decision systems.\nKey Medical Topics: \nAbstract:\nObjectiveTo critically review the current pharmacologic treatment landscape for epidermal growth factor receptor (EGFR)-mutant non-small cell lung cancer (NSCLC), focusing on clinical pharmacology, therapeutic evolution, and emerging challenges of EGFR-targeted therapies.Data SourcesPeer-reviewed literature in PubMed, Web of Science, and Embase databases (January 2000 to June 2026) was searched using keywords including \"EGFR-mutant NSCLC,\" \"EGFR-TKIs,\" \"drug resistance,\" \"artificial intelligence,\" and \"precision oncology.\" Reference lists and clinical trial registries were also screened.Data SummaryThis review systematically examines clinical misconceptions surrounding EGFR-targeted therapies, focusing on three cognitive biases that undermine precision implementation: overgeneralization of trial efficacy to unselected populations; oversimplified sequencing that ignores clonal selection trade-offs (second-generation TKIs reduce subsequent osimertinib Progression-free survival (PFS) by \u223c2 months); and inflated efficacy perceptions for Ex20ins inhibitors (aggregate objective response rate (ORR) masks far-loop responses of only 22%) and MET combinations (true benefit confined to high-expression subgroup). We also critically evaluate artificial intelligence's translational potential in molecular subtyping, resistance prediction, and drug discovery, alongside the data, modeling, and validation barriers limiting its clinical deployment.ConclusionsDespite the expanding therapeutic armamentarium, clinically meaningful precision remains constrained by persistent misconceptions and translational bottlenecks. Artificial intelligence (AI) offers enabling potential, but its integration requires standardized data infrastructures, dynamic modeling, and prospective validation. AI outputs should currently be interpreted as hypothesis-generating tools, not replacements for clinical judgment. Continued collaborative efforts are warranted to refine treatment sequencing and translate emerging technologies into measurable patient benefit.\n\n[3] PubMed PMID 42295691 - Similarity Score: 0.8297\nResearch Paper [PMID: 42295691] (2026): Integrating machine learning-based molecular design with experimental validation for the discovery of EGFR inhibitors in lung cancer.\nKey Medical Topics: ErbB Receptors, Humans, Protein Kinase Inhibitors, Molecular Dynamics Simulation, Machine Learning, Lung Neoplasms\nAbstract:\nThe emergence of drug resistance and off-target toxicities in epidermal growth factor receptor (EGFR) targeted therapies underscores the urgent need for novel inhibitor scaffolds. This study integrates artificial intelligence-driven generative models with experimental validation to discover novel, selective EGFR inhibitors. Utilizing REINVENT4, a reinforcement learning-based generative framework, we performed a stage-wise, multi-objective optimization using a curated dataset of active EGFR inhibitors. The optimization was guided by a composite reward function incorporating docking scores, and quantitative estimates of drug-likeness (QED) and synthetic accessibility (SAscore). Candidate molecules were subsequently evaluated using molecular dynamics (MD) simulations, synthesized, and subjected to in vitro kinase and cellular assays. The generative pipeline successfully converged on a promising N-(quinolin-5-yl) benzenesulfonamide scaffold. Among the synthesized candidates, Hit1 exhibited potent in vitro EGFR kinase inhibition (IC50\u2009=\u200921.22 nM), although ~\u200919-fold less potent than Gefitinib. MD simulations analyses revealed that hydrogen bond interactions with Lys745 and proper occupation of the Val726 hydrophobic cavity are critical for binding. Notably, Hit1 demonstrated robust, targeted anti-proliferative activity against EGFR-mutant non-small cell lung cancer (NSCLC) cells (PC9 and HCC827), while displaying strong selectivity over wild-type EGFR cells (A549). Our findings validate the efficacy of a target-aware reinforcement learning approach for de novo drug design. The discovered quinoline-sulfonamide derivative represents a highly promising, synthetically tractable lead compound for the development of next-generation mutation-selective EGFR inhibitors.\n"
+      ]
+    },
+    "query_plan": {
+      "schema_version": "1",
+      "intent": "literature",
+      "normalized_query": "Is the daidzein-derivative evidence against mutant EGFR based on computational predictions or a clinical treatment trial?",
+      "entities": [
+        {
+          "mention": "EGFR",
+          "kind": "genes",
+          "canonical_name": null,
+          "role": "drug_target",
+          "polarity": "positive"
+        },
+        {
+          "mention": "daidzein-derivative",
+          "kind": "drugs",
+          "canonical_name": null,
+          "role": "intervention",
+          "polarity": "positive"
+        }
+      ],
+      "constraints": [],
+      "preferred_sections": [
+        "LITERATURE_ABSTRACT"
+      ],
+      "ambiguities": [
+        {
+          "mention": "EGFR",
+          "reason": "No validated vocabulary mapping",
+          "candidates": [],
+          "question": null,
+          "blocking": false
+        },
+        {
+          "mention": "daidzein-derivative",
+          "reason": "No validated vocabulary mapping",
+          "candidates": [],
+          "question": null,
+          "blocking": false
+        }
+      ],
+      "warnings": [],
+      "source": "llm"
+    }
+  },
+  "exact_support_quote_presence": [
+    true,
+    true
+  ],
+  "note": "Quote presence is diagnostic, not semantic faithfulness or answer correctness."
+}

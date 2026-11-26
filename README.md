@@ -92,6 +92,28 @@ uv run python -m clinical_trial_rag_copilot.graph.ingest
 uv run python -m clinical_trial_rag_copilot.retrieval.vector_store
 ```
 
+The vector command creates a fresh Pinecone namespace, caches embeddings by model
+configuration and exact text in `eval/embedding_cache.sqlite3`, and verifies every
+uploaded record and parent link. It saves a corpus, manifest, and readiness report
+under `eval/index_rebuild_runs/`. Existing namespaces and application settings are
+preserved. After a successful report (`ready: true`), set `PINECONE_NAMESPACE` to
+the reported namespace in the application's configuration and restart its process.
+Keep the previous namespace for rollback. For a chunking-only change, run only
+the vector command; acquisition and Neo4j ingestion are unnecessary.
+
+To recheck a completed or interrupted run without uploading again:
+
+```bash
+uv run python -m clinical_trial_rag_copilot.retrieval.vector_store --verify-run eval/index_rebuild_runs/RUN_ID
+```
+
+Incomplete uploads fail verification rather than being marked ready. Run the
+build command again to start a fresh namespace; cached embeddings are reused.
+For the local backend, a separate store is written inside the run directory;
+set `LOCAL_VECTOR_STORE_DIR` to the reported `local_store` path to use it.
+Corpus-fitted TF-IDF embeddings are never cached
+across builds. FastEmbed uses two threads by default (`FASTEMBED_THREADS`).
+
 Launch the API and interface in separate terminals:
 
 ```bash
@@ -99,9 +121,54 @@ uv run uvicorn clinical_trial_rag_copilot.api.main:app --port 8000
 uv run streamlit run src/clinical_trial_rag_copilot/app/ui.py
 ```
 
+### Query understanding and context selection
+
+The copilot uses its configured LLM for an initial query plan before retrieval.
+The versioned Pydantic contract in `retrieval/query_plan.py` defines intent,
+original entity mentions, canonical names, roles, polarity, constraints with
+`filter` versus `investigate` purpose, preferred sections, and ambiguities.
+The validated plan is included in API answers and retrieval traces for inspection.
+
+Names are checked against the vocabulary loaded from Neo4j. Exact matches and
+explicit condition aliases are accepted; a spelling correction needs a unique
+close vocabulary match. Gene spelling changes are not automatically accepted.
+Unknown mappings remain unresolved; ambiguous drug mappings request clarification
+before search. The original query always remains the answer question. A second
+vector query uses only validated name replacements, preserving numbers, negation,
+and trial IDs. Free-form LLM rewrites are not trusted in this first version.
+
+Context selection applies uniformly to all selected trials:
+
+| Intent | Additional sections fetched |
+| --- | --- |
+| Trial discovery or overview | Overview |
+| List inclusion / exclusion criteria | The specified section |
+| Investigate a criterion | Inclusion and exclusion |
+| Patient eligibility | Overview, inclusion, and exclusion |
+| Literature | Literature evidence |
+
+Every selected child still fetches its full parent, regardless of the section
+preference. This replaces the first-three-trials dossier rule. Missing requested
+sections are flagged. A maximum overall context budget remains future work.
+
+Phase, recruitment status, demographics, and eligibility constraints are recorded
+as source-review requirements, not silently applied as hard retrieval filters.
+Patient mutations and prior treatments are not interpreted as drug-target links.
+Unsupported or uncertain graph interpretations skip graph discovery. Invalid LLM
+output or a failed request falls back to original-query retrieval and conservative
+section routing. Without a cloud LLM, this fallback runs without an extra LLM call.
+The fallback graph vocabulary, when used, is explicitly marked as incomplete.
+
+Offline coverage includes misspellings, ambiguous names, unsupported constraints,
+negation and ID preservation, clarification responses, failed LLM calls, and
+parent expansion under the new routing policy. These checks do not establish
+an improvement in retrieval quality; that still needs a comparative evaluation.
+
 API documentation: `http://localhost:8000/docs` · Interface: `http://localhost:8501`
 
 ## Evaluation and ongoing work
+
+Future feature ideas and proposed scope are tracked in the [project backlog](BACKLOG.md).
 
 ```bash
 uv run --extra eval python -m pytest -q

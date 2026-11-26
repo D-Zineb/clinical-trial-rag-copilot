@@ -1,0 +1,9 @@
+{
+  "source_sha256": "1725cb8e434ad0d17514ba625eecd97118855dd40ec4301cbf2cc7606610b518",
+  "cases_sha256": "9bc344177164f64e6658dd1067809eb75a782df969c56aefce2841022089fb92",
+  "limitations": [
+    "24 questions across 10 source documents; correlated cases and reused development topics.",
+    "Not independently reviewed, not clinical validation, not held-out.",
+    "One known relevant target, not exhaustive relevance labels."
+  ]
+}

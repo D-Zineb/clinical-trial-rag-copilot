@@ -47,6 +47,8 @@ Thumbs.db
 /eval/results/
 /eval/generated/
 /eval/context_pilot/
+/eval/embedding_cache.sqlite3*
+/eval/challenging_review/ragas_runs/cache.json
 
 # Local historical backup; not part of the current project.
 /archive/

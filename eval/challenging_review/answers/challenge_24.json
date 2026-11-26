@@ -1,0 +1,118 @@
+{
+  "case": {
+    "id": "challenge_24",
+    "category": "evidence_design",
+    "topic_id": "42925674",
+    "kind": "paper",
+    "query": "In the SMARCA2-deficient lung carcinoma series, did the authors find recurrent hotspot mutations or consistent promoter-region hypermethylation?",
+    "target_id": "42925674",
+    "support_field": "abstract",
+    "support_quotes": [
+      "Recurrent SMARCA2 hotspot mutations and consistent hypermethylation",
+      "were not identified"
+    ],
+    "source_text": "The clinicopathological significance and molecular basis of abnormal SMARCA2 expression in lung carcinoma remain poorly understood. We retrospectively analyzed 16 poorly differentiated lung carcinomas showing complete loss or diffuse marked reduction of SMARCA2 expression with preserved SMARCA4 and SMARCB1. The tumors exhibited a broad morphological spectrum and were classified as adenocarcinoma (n\u202f=\u202f10), non-small cell carcinoma favoring adenocarcinoma (n\u202f=\u202f2), squamous cell carcinoma (n\u202f=\u202f3), or non-small cell carcinoma, not otherwise specified (n\u202f=\u202f1). Clinical molecular testing revealed diverse molecular alterations, including KRAS, EGFR, ALK, TP53, PIK3CA, and CD274 abnormalities. Targeted SMARCA2 sequencing, performed in 11 cases, identified pathogenic or likely pathogenic alterations in four tumors without recurrent hotspot mutations. DNA methylation analysis of two CpG-rich regions, performed in nine cases, did not identify a consistent hypermethylation pattern within the analyzed regions. These findings demonstrate considerable morphological and molecular heterogeneity among lung carcinomas with abnormal SMARCA2 expression and preserved SMARCA4/SMARCB1. Recurrent SMARCA2 hotspot mutations and consistent hypermethylation of the analyzed CpG-rich regions were not identified, indicating that additional mechanisms may contribute to abnormal SMARCA2 expression.",
+    "label_type": "assistant source-checked development known-item; other documents unjudged"
+  },
+  "result": {
+    "query": "In the SMARCA2-deficient lung carcinoma series, did the authors find recurrent hotspot mutations or consistent promoter-region hypermethylation?",
+    "answer": "In the series of SMARCA2-deficient lung carcinomas, the authors did not find recurrent hotspot mutations or consistent promoter-region hypermethylation. Specifically, targeted SMARCA2 sequencing in 11 cases identified pathogenic or likely pathogenic alterations in four tumors, but no recurrent hotspot mutations were observed. Additionally, DNA methylation analysis of two CpG-rich regions in nine cases did not reveal a consistent hypermethylation pattern within the analyzed regions [PMID: 42925674].\n\n---\n> [!NOTE]\n> **Knowledge Graph Guardrail: PASSED**\n> - Verified Trials: 0 confirmed in Neo4j (None cited)",
+    "guardrail_status": "PASSED",
+    "guardrail_banner": "> [!NOTE]\n> **Knowledge Graph Guardrail: PASSED**\n> - Verified Trials: 0 confirmed in Neo4j (None cited)",
+    "trace_id": "trace_98e3bea54d7a",
+    "total_latency_ms": 4173.63,
+    "latencies": [
+      {
+        "step_name": "hybrid_retrieval",
+        "duration_ms": 2548.11
+      },
+      {
+        "step_name": "prompt_assembly",
+        "duration_ms": 0.14
+      },
+      {
+        "step_name": "llm_synthesis",
+        "duration_ms": 1509.95
+      },
+      {
+        "step_name": "self_rag_guardrail",
+        "duration_ms": 115.2
+      }
+    ],
+    "verified_trials": [],
+    "verified_interactions": [],
+    "retrieved_ncts": [
+      "NCT07093762",
+      "NCT06659458",
+      "NCT07303218",
+      "NCT06477055"
+    ],
+    "retrieved_pmids": [
+      "42925674",
+      "43010933",
+      "41201553",
+      "42628300",
+      "42707325",
+      "42348103",
+      "42962921",
+      "42826440",
+      "42973948",
+      "42882853"
+    ],
+    "evaluation_sample": {
+      "user_input": "In the SMARCA2-deficient lung carcinoma series, did the authors find recurrent hotspot mutations or consistent promoter-region hypermethylation?",
+      "response": "In the series of SMARCA2-deficient lung carcinomas, the authors did not find recurrent hotspot mutations or consistent promoter-region hypermethylation. Specifically, targeted SMARCA2 sequencing in 11 cases identified pathogenic or likely pathogenic alterations in four tumors, but no recurrent hotspot mutations were observed. Additionally, DNA methylation analysis of two CpG-rich regions in nine cases did not reveal a consistent hypermethylation pattern within the analyzed regions [PMID: 42925674].",
+      "retrieved_contexts": [
+        "QUERY INTERPRETATION (routing information, not source evidence):\n{\"schema_version\":\"1\",\"intent\":\"literature\",\"normalized_query\":\"In the SMARCA2-deficient lung carcinoma series, did the authors find recurrent hotspot mutations or consistent promoter-region hypermethylation?\",\"entities\":[{\"mention\":\"SMARCA2\",\"kind\":\"genes\",\"canonical_name\":null,\"role\":\"patient_mutation\",\"polarity\":\"positive\"},{\"mention\":\"lung carcinoma\",\"kind\":\"conditions\",\"canonical_name\":null,\"role\":\"condition\",\"polarity\":\"positive\"}],\"constraints\":[],\"preferred_sections\":[\"LITERATURE_ABSTRACT\"],\"ambiguities\":[{\"mention\":\"SMARCA2\",\"reason\":\"No validated vocabulary mapping\",\"candidates\":[],\"question\":null,\"blocking\":false},{\"mention\":\"lung carcinoma\",\"reason\":\"No validated vocabulary mapping\",\"candidates\":[],\"question\":null,\"blocking\":false}],\"warnings\":[],\"source\":\"llm\"}\nRETRIEVAL LIMITATIONS:\nGraph vocabulary matching is incomplete; unresolved query terms remain in dense search.\nDrug-target and publication-mention links do not establish patient eligibility or therapeutic effect.\nUnresolved term \"SMARCA2\": No validated vocabulary mapping\nUnresolved term \"lung carcinoma\": No validated vocabulary mapping\nUnsupported or uncertain role for \"SMARCA2\"; graph discovery skipped.\nUnsupported or uncertain role for \"lung carcinoma\"; graph discovery skipped.\nUnresolved query interpretation; graph discovery skipped.\n### 1. STRUCTURED DISCOVERY RECORDS (SOURCE RELATIONS; NOT ELIGIBILITY VERDICTS)\nNo direct multi-hop graph paths matched the query entities.\n\n### 2. CLINICAL TRIAL TEXT EVIDENCE (VECTOR CHUNKS)\nNo specific trial text chunks retrieved.\n\n### 3. RESEARCH LITERATURE EVIDENCE (PUBMED ABSTRACTS)\n[1] PubMed PMID 42925674 - Similarity Score: 0.8671\nResearch Paper [PMID: 42925674] (2026): Clinicopathological and molecular features of lung carcinomas with abnormal SMARCA2 expression and preserved SMARCA4/SMARCB1.\nKey Medical Topics: Humans, Transcription Factors, Nuclear Proteins, DNA Helicases, Lung Neoplasms, Female\nAbstract:\nThe clinicopathological significance and molecular basis of abnormal SMARCA2 expression in lung carcinoma remain poorly understood. We retrospectively analyzed 16 poorly differentiated lung carcinomas showing complete loss or diffuse marked reduction of SMARCA2 expression with preserved SMARCA4 and SMARCB1. The tumors exhibited a broad morphological spectrum and were classified as adenocarcinoma (n\u202f=\u202f10), non-small cell carcinoma favoring adenocarcinoma (n\u202f=\u202f2), squamous cell carcinoma (n\u202f=\u202f3), or non-small cell carcinoma, not otherwise specified (n\u202f=\u202f1). Clinical molecular testing revealed diverse molecular alterations, including KRAS, EGFR, ALK, TP53, PIK3CA, and CD274 abnormalities. Targeted SMARCA2 sequencing, performed in 11 cases, identified pathogenic or likely pathogenic alterations in four tumors without recurrent hotspot mutations. DNA methylation analysis of two CpG-rich regions, performed in nine cases, did not identify a consistent hypermethylation pattern within the analyzed regions. These findings demonstrate considerable morphological and molecular heterogeneity among lung carcinomas with abnormal SMARCA2 expression and preserved SMARCA4/SMARCB1. Recurrent SMARCA2 hotspot mutations and consistent hypermethylation of the analyzed CpG-rich regions were not identified, indicating that additional mechanisms may contribute to abnormal SMARCA2 expression.\n\n[2] PubMed PMID 43010933 - Similarity Score: 0.8016\nResearch Paper [PMID: 43010933] (2026): Case report and literature review: histologic transformation from EGFR-mutant lung adenocarcinoma to squamous cell carcinoma with newly detected SMAD4 and ATM variants.\nKey Medical Topics: \nAbstract:\nAdenocarcinoma-to-squamous cell carcinoma transdifferentiation (AST) is an uncommon but clinically important form of histologic evolution in EGFR-mutant lung adenocarcinoma. Its underlying molecular mechanisms remain incompletely understood. Longitudinal genomic profiling may help characterize molecular alterations accompanying lineage transdifferentiation.\nA 60-year-old woman with lung adenocarcinoma previously underwent surgical resection, and molecular testing identified an EGFR exon 19 deletion (EGFR 19del). After multiple lines of EGFR tyrosine kinase inhibitors and systemic therapy, she developed pleural recurrence. Repeat biopsy revealed a squamous phenotype, with positive p40 and CK5/6 staining and loss of TTF-1 and Napsin A expression, supporting AST. Longitudinal next-generation sequencing (NGS) showed that EGFR 19del and a TP53 p.R175H mutation were present both at baseline and after transformation, whereas SMAD4 p.D351V and ATM p.E1139K variants were newly detected only in the post-transformation tumor. After transformation, the patient received carboplatin, nab-paclitaxel, and tislelizumab and achieved a partial response.\nWe report a case of AST after multiple lines of therapy in a patient with EGFR-mutant lung adenocarcinoma and summarize potential molecular mechanisms and treatment developments in AST. Longitudinal NGS identified SMAD4 p.D351V and ATM p.E1139K variants in the post-transformation tumor. Functional evidence suggests that SMAD4 p.D351V may impair SMAD4-dependent BMP/TGF-\u03b2 signaling, whereas the functional significance of ATM p.E1139K remains unclear. Further studies are needed to determine whether either variant contributes to AST.\n\n[3] PubMed PMID 41201553 - Similarity Score: 0.7958\nResearch Paper [PMID: 41201553] (2026): Molecular co-alteration patterns of RICTOR-mutant metastatic lung adenocarcinomas: a single-center cohort study.\nKey Medical Topics: Humans, Lung Neoplasms, Female, Rapamycin-Insensitive Companion of mTOR Protein, Adenocarcinoma of Lung, Male\nAbstract:\nRICTOR, a core component of the mTORC2 complex, regulates AKT signaling and has been implicated in tumor biology. While RICTOR amplification and overexpression have been reported, the mutational landscape of RICTOR and its molecular context in non-small cell lung cancer (NSCLC) remain insufficiently characterized. This study aimed to describe the prevalence and co-alteration patterns of RICTOR mutations in metastatic lung adenocarcinoma. We retrospectively analyzed 137 patients diagnosed with metastatic lung adenocarcinoma between 2018 and 2024. Genomic profiling was performed using next-generation sequencing (NGS). Pathogenic alterations were catalogued, and co-mutation patterns in RICTOR-mutant and wild-type tumors were compared. RICTOR mutations were identified in 15% (n\u2009=\u200920) of patients. These mutations were most frequently co-detected with EGFR (65%), KRAS (55%), and TP53 (45%) alterations. Uncommon EGFR variants, including G719X and exon 20 insertions, were enriched in the RICTOR-mutant subgroup. Additional co-occurring events included PIK3CA, STK11, KEAP1, HER2, and BRAF V600E, though at lower frequencies. Gene fusions such as ALK-EML4 and ROS1 rearrangements were rarely observed in RICTOR-mutant cases. RICTOR mutations in lung adenocarcinoma define a molecularly distinct subgroup characterized by preferential co-occurrence with EGFR, KRAS, and TP53, as well as a broader spectrum of genomic alterations. These findings support the view that RICTOR functions within complex oncogenic contexts and warrant further investigation in larger, multi-institutional cohorts.\n"
+      ]
+    },
+    "query_plan": {
+      "schema_version": "1",
+      "intent": "literature",
+      "normalized_query": "In the SMARCA2-deficient lung carcinoma series, did the authors find recurrent hotspot mutations or consistent promoter-region hypermethylation?",
+      "entities": [
+        {
+          "mention": "SMARCA2",
+          "kind": "genes",
+          "canonical_name": null,
+          "role": "patient_mutation",
+          "polarity": "positive"
+        },
+        {
+          "mention": "lung carcinoma",
+          "kind": "conditions",
+          "canonical_name": null,
+          "role": "condition",
+          "polarity": "positive"
+        }
+      ],
+      "constraints": [],
+      "preferred_sections": [
+        "LITERATURE_ABSTRACT"
+      ],
+      "ambiguities": [
+        {
+          "mention": "SMARCA2",
+          "reason": "No validated vocabulary mapping",
+          "candidates": [],
+          "question": null,
+          "blocking": false
+        },
+        {
+          "mention": "lung carcinoma",
+          "reason": "No validated vocabulary mapping",
+          "candidates": [],
+          "question": null,
+          "blocking": false
+        }
+      ],
+      "warnings": [],
+      "source": "llm"
+    }
+  },
+  "exact_support_quote_presence": [
+    true,
+    true
+  ],
+  "note": "Quote presence is diagnostic, not semantic faithfulness or answer correctness."
+}
