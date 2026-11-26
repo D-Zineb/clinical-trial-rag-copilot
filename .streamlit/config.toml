@@ -1,0 +1,12 @@
+[server]
+# Avoid watching the repository and imported packages on small SSH hosts.
+fileWatcherType = "none"
+runOnSave = false
+
+[theme]
+base = "light"
+primaryColor = "#22665A"
+backgroundColor = "#FAF9F5"
+secondaryBackgroundColor = "#EEF2ED"
+textColor = "#193936"
+font = "sans serif"
