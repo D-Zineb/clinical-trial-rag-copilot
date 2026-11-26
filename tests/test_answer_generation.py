@@ -83,3 +83,22 @@ def test_empty_sibling_sections_do_not_hide_vector_evidence(copilot):
     copilot.retriever.retrieve.return_value = retrieved
     copilot.ask(retrieved.query)
     assert "Minimum age: 18 years." in copilot.llm.generate.call_args.args[1]
+
+
+@pytest.mark.parametrize('has_evidence', [False, True])
+def test_ambiguous_query_continues_without_clarification(copilot, has_evidence):
+    from clinical_trial_rag_copilot.retrieval.query_plan import QueryPlan, Ambiguity
+    plan = QueryPlan(intent='find_trials', normalized_query='unclear drug', ambiguities=[
+        Ambiguity(mention='unclear drug', reason='two matches', question='Which drug did you mean?', blocking=True)])
+    copilot.retriever.retrieve.return_value = evidence(query_plan=plan, vector_evidence=[hit()] if has_evidence else [])
+    result = copilot.ask('unclear drug')
+    assert 'Which drug did you mean?' not in result.answer
+    assert result.guardrail_status != 'CLARIFICATION_REQUIRED'
+    assert result.query_plan == plan
+    if has_evidence:
+        copilot.llm.generate.assert_called_once()
+        copilot.guardrail.verify.assert_called_once()
+    else:
+        assert result.guardrail_status == 'INSUFFICIENT_EVIDENCE'
+        copilot.llm.generate.assert_not_called()
+        copilot.guardrail.verify.assert_not_called()

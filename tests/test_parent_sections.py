@@ -76,7 +76,8 @@ def test_parent_fetched_beyond_three_trials_and_not_duplicated_in_prompt():
     result = retriever.retrieve('criterion', top_k=4)
     assert len(result.vector_evidence) == 4
     assert len({h.doc_id for h in result.vector_evidence}) == 4
-    assert len(result.sibling_chunks['NCT00000004']) == 1
+    assert {c['chunk_type'] for c in result.sibling_chunks['NCT00000004']} == {
+        'TRIAL_INCLUSION', 'TRIAL_EXCLUSION'}
     context = format_evidence_context(result)
     for hit in result.vector_evidence:
         parent = next(c for c in stored[hit.doc_id]

@@ -61,6 +61,10 @@ def format_evidence_context(evidence: HybridEvidence) -> str:
     """Format structured Knowledge Graph paths and unstructured vector chunks into prompt context."""
     sections: List[str] = []
 
+    if evidence.query_plan:
+        sections.append('QUERY INTERPRETATION (routing information, not source evidence):\n'
+                        + evidence.query_plan.model_dump_json())
+
     if evidence.retrieval_warnings:
         sections.append("RETRIEVAL LIMITATIONS:\n" + "\n".join(evidence.retrieval_warnings))
     # 1. Structured Knowledge Graph Facts

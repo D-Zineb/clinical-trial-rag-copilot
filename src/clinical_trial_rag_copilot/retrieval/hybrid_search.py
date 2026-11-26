@@ -5,6 +5,7 @@ from pydantic import BaseModel, Field
 from clinical_trial_rag_copilot.graph.connection import get_db
 from clinical_trial_rag_copilot.retrieval.vector_store import LocalVectorStore, PineconeVectorStore, get_vector_store, SearchResult
 from clinical_trial_rag_copilot.utils.logger import get_logger
+from clinical_trial_rag_copilot.retrieval.query_plan import QueryPlan, fallback_plan
 
 logger = get_logger("retrieval.hybrid_search")
 
@@ -53,6 +54,7 @@ class HybridEvidence(BaseModel):
     fused_pmids: List[str]
     sibling_chunks: Dict[str, List[Dict[str, Any]]] = Field(default_factory=dict)
     retrieval_warnings: List[str] = Field(default_factory=list)
+    query_plan: Optional[QueryPlan] = None
 
 
 class ClinicalEntityExtractor:
@@ -64,6 +66,7 @@ class ClinicalEntityExtractor:
 
     def _load_vocabularies(self):
         """Cache known entity names from Neo4j AuraDB for sub-millisecond matching."""
+        self.vocabulary_source = 'fallback'
         if not self.db.is_connected:
             self.known_genes = {"EGFR", "ERBB2", "KRAS", "ALK", "BRAF", "MET"}
             self.known_conditions = {"Non-Small Cell Lung Cancer", "Lung Adenocarcinoma", "Lung Cancer"}
@@ -88,6 +91,7 @@ class ClinicalEntityExtractor:
                 # Load adverse events
                 res_aes = session.run("MATCH (a:AdverseEvent) RETURN a.name AS name")
                 self.known_aes = {r["name"] for r in res_aes if r["name"]}
+                self.vocabulary_source = 'neo4j'
         except Exception as e:
             logger.warning("Could not query Neo4j for vocabulary: %s — using static fallback.", e)
             self.known_genes = {"EGFR", "ERBB2", "KRAS", "ALK", "BRAF", "MET"}
@@ -184,10 +188,11 @@ class ClinicalEntityExtractor:
 class HybridRetriever:
     """Dual-retriever fusing Neo4j Knowledge Graph relations and Vector Store semantics."""
 
-    def __init__(self, vector_store: Optional[LocalVectorStore | PineconeVectorStore] = None):
+    def __init__(self, vector_store: Optional[LocalVectorStore | PineconeVectorStore] = None, query_planner=None):
         self.db = get_db()
         self.vector_store = vector_store or get_vector_store()
         self.extractor = ClinicalEntityExtractor()
+        self.query_planner = query_planner
 
     def query_graph(self, entities: QueryEntities, limit: Optional[int] = 15, *, strict: bool = False) -> List[Dict[str, Any]]:
         """Execute deterministic multi-hop Cypher queries based on extracted entities."""
@@ -310,11 +315,42 @@ class HybridRetriever:
             raise ValueError("candidate_k must be at least top_k")
         # 1. Extract entities
         entities = self.extractor.extract(query)
+        planner = getattr(self, 'query_planner', None)
+        if planner is not None:
+            vocabulary = {field: getattr(self.extractor, attr) for field, attr in (
+                ('genes', 'known_genes'), ('drugs', 'known_drugs'),
+                ('conditions', 'known_conditions'), ('adverse_events', 'known_aes'))}
+            plan = planner.plan(query, vocabulary)
+            if getattr(self.extractor, 'vocabulary_source', None) == 'fallback':
+                plan.warnings.append('Neo4j vocabulary unavailable; names checked against a limited fallback vocabulary.')
+        else:
+            plan = fallback_plan(query)
+        if plan.source == 'llm':
+            supported_roles = {'genes': 'drug_target', 'drugs': 'intervention',
+                               'conditions': 'condition', 'adverse_events': 'adverse_event'}
+            for entity in plan.entities:
+                if (entity.canonical_name and entity.polarity == 'positive'
+                        and entity.role == supported_roles[entity.kind]):
+                    values = getattr(entities, entity.kind)
+                    if entity.canonical_name not in values:
+                        values.append(entity.canonical_name)
+                else:
+                    entities.interpretation_warnings.append(
+                        f'Unsupported or uncertain role for "{entity.mention}"; graph discovery skipped.')
+            # Never convert a source-review constraint into a graph match.
+            if any(c.purpose == 'filter' for c in plan.constraints):
+                entities.interpretation_warnings.append('Requested filters require source review; graph discovery skipped.')
+            if plan.ambiguities:
+                entities.interpretation_warnings.append('Unresolved query interpretation; graph discovery skipped.')
 
         warnings = [
             "Graph vocabulary matching is incomplete; unresolved query terms remain in dense search.",
             "Drug-target and publication-mention links do not establish patient eligibility or therapeutic effect.",
         ]
+        warnings.extend(plan.warnings)
+        warnings.extend(f'Unresolved term "{a.mention}": {a.reason}' for a in plan.ambiguities)
+        # Clarification gating is disabled: retain ambiguities for inspection,
+        # but continue searching the original terms without guessing identities.
         if entities.min_age is not None or entities.max_age is not None or entities.sex:
             warnings.append("Demographic constraints are not enforced by graph discovery; review source eligibility.")
         if entities.unresolved_terms:
@@ -350,6 +386,16 @@ class HybridRetriever:
                 raise
             vector_hits = []
             warnings.append("Dense search failed; using exact trial text and available graph candidates.")
+        if plan.normalized_query != query:
+            try:
+                expanded = self.vector_store.search(plan.normalized_query, top_k=candidate_k)
+                by_id = {hit.chunk_id: hit for hit in vector_hits}
+                for hit in expanded:
+                    if hit.chunk_id not in by_id or hit.score > by_id[hit.chunk_id].score:
+                        by_id[hit.chunk_id] = hit
+                vector_hits = list(by_id.values())
+            except Exception:
+                warnings.append('Normalized-query search failed; original-query evidence retained.')
         scores = {}
         for hit in vector_hits:
             scores[hit.doc_id] = max(scores.get(hit.doc_id, -float('inf')), hit.score)
@@ -393,7 +439,12 @@ class HybridRetriever:
         selected_hits = []
         seen_sections = set()
         order_index = {doc: index for index, doc in enumerate(ordered)}
-        for hit in sorted(vector_hits, key=lambda hit: (order_index[hit.doc_id], -hit.score)):
+        preferred_docs = {h.doc_id for h in vector_hits if h.chunk_type in plan.preferred_sections}
+        context_hits = [h for h in vector_hits
+                        if h.doc_id not in preferred_docs or h.chunk_type in plan.preferred_sections]
+        for hit in sorted(context_hits, key=lambda hit: (
+            order_index[hit.doc_id], hit.chunk_type not in plan.preferred_sections, -hit.score
+        )):
             section_key = (hit.doc_id, hit.metadata.get('parent_chunk_id') or hit.chunk_id)
             if section_key in seen_sections:
                 continue
@@ -413,12 +464,22 @@ class HybridRetriever:
                     warnings.append(f'Source section fetch failed for {doc}; context may be incomplete.')
             return fetched_chunks[doc]
 
-        # Keep broad dossiers for the first three trials, without repeating all
-        # child text alongside its full parent.
+        # Apply the same question-aware section policy to every selected trial.
+        # Matching child parents are mandatory regardless of this preference.
         sibling_chunks: Dict[str, List[Dict[str, Any]]] = {}
-        for nct in sorted_ncts[:min(3, top_k)]:
+        context_trials = {h.doc_id for h in selected_hits if h.doc_id.startswith('NCT')}
+        context_trials.update(exact_ids[:top_k])
+        for nct in sorted_ncts:
+            if nct not in context_trials:
+                continue
             sibling_chunks[nct] = [c for c in fetch_sections(nct)
-                                   if not c.get('metadata', {}).get('parent_chunk_id')]
+                                   if not c.get('metadata', {}).get('parent_chunk_id')
+                                   and c.get('chunk_type') in plan.preferred_sections]
+            available = {c.get('chunk_type') for c in sibling_chunks[nct] if c.get('text', '').strip()}
+            missing = set(plan.preferred_sections) - available - {'LITERATURE_ABSTRACT'}
+            if missing:
+                warnings.append(f'Requested sections unavailable for {nct}: {", ".join(sorted(missing))}; '
+                                'missing text does not establish absence of restrictions.')
 
         # Every selected child gets its full parent, even beyond the dossier
         # limit. Never silently substitute a different trial or section.
@@ -448,6 +509,7 @@ class HybridRetriever:
             fused_pmids=sorted_pmids[:top_k],
             sibling_chunks=sibling_chunks,
             retrieval_warnings=warnings,
+            query_plan=plan,
         )
 
 

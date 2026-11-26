@@ -10,6 +10,7 @@ from clinical_trial_rag_copilot.agent.prompt_templates import (
 from clinical_trial_rag_copilot.agent.verifier import GraphFactualityGuardrail, VerificationReport
 from clinical_trial_rag_copilot.observability.tracer import PipelineTracer, traceable
 from clinical_trial_rag_copilot.utils.logger import get_logger
+from clinical_trial_rag_copilot.retrieval.query_plan import QueryPlanner, QueryPlan
 
 logger = get_logger("agent.copilot")
 
@@ -34,14 +35,15 @@ class CopilotAnswer(BaseModel):
     retrieved_ncts: List[str] = Field(default_factory=list)
     retrieved_pmids: List[str] = Field(default_factory=list)
     evaluation_sample: Optional[Dict[str, Any]] = None
+    query_plan: Optional[QueryPlan] = None
 
 
 class ClinicalGraphRAGCopilot:
     """End-to-End Production Clinical Trial & Pharmacology GraphRAG Copilot with full observability."""
 
     def __init__(self, llm_client: Optional[BaseLLMClient] = None):
-        self.retriever = HybridRetriever()
         self.llm = llm_client or get_llm_client()
+        self.retriever = HybridRetriever(query_planner=QueryPlanner(self.llm))
         self.guardrail = GraphFactualityGuardrail()
 
     @traceable(name="ClinicalGraphRAGCopilot.ask", run_type="chain")
@@ -58,6 +60,7 @@ class ClinicalGraphRAGCopilot:
                 "vector_items_count": len(evidence.vector_evidence),
                 "fused_ncts": evidence.fused_ncts,
                 "fused_pmids": evidence.fused_pmids,
+                "query_plan": evidence.query_plan.model_dump() if evidence.query_plan else None,
             })
 
         # Step 2: Prompt Formulation
@@ -79,8 +82,7 @@ class ClinicalGraphRAGCopilot:
             report = self.guardrail.verify(raw_answer) if has_evidence else VerificationReport(
                 is_valid=False,
                 status="INSUFFICIENT_EVIDENCE",
-                guardrail_banner=("> No source evidence was available; answer generation and "
-                                  "graph verification were skipped."),
+                guardrail_banner="> No source evidence was available; answer generation and graph verification were skipped.",
             )
             span.set_outputs({
                 "status": report.status,
@@ -126,6 +128,7 @@ class ClinicalGraphRAGCopilot:
             verified_interactions=report.verified_interactions,
             retrieved_ncts=evidence.fused_ncts,
             retrieved_pmids=evidence.fused_pmids,
+            query_plan=evidence.query_plan,
             evaluation_sample={
                 "user_input": query,
                 "response": raw_answer,

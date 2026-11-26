@@ -13,6 +13,7 @@ from clinical_trial_rag_copilot.retrieval.trial_matching import (
     MatchRequest, MatchResponse, match_candidates,
 )
 from clinical_trial_rag_copilot.data.storage import load_dataset
+from clinical_trial_rag_copilot.retrieval.query_plan import QueryPlan
 
 app = FastAPI(
     title="Oncology Clinical Trial & Pharmacology GraphRAG API",
@@ -83,6 +84,7 @@ class QueryResponse(BaseModel):
     verified_interactions: List[Dict[str, str]]
     retrieved_ncts: List[str]
     retrieved_pmids: List[str]
+    query_plan: Optional[QueryPlan] = None
 
 
 class GuardrailVerifyRequest(BaseModel):
@@ -143,6 +145,7 @@ def ask_question(request: QueryRequest):
         verified_interactions=ans.verified_interactions,
         retrieved_ncts=ans.retrieved_ncts,
         retrieved_pmids=ans.retrieved_pmids,
+        query_plan=ans.query_plan,
     )
 
 
