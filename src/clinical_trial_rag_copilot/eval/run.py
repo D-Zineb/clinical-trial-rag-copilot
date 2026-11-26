@@ -8,6 +8,8 @@ from uuid import uuid4
 
 from clinical_trial_rag_copilot.eval.reporting import write_report
 
+METHODS = ["bm25", "dense", "graph", "hybrid", "hybrid_planned"]
+
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
@@ -15,10 +17,10 @@ def main(argv=None):
     parser.add_argument("--cases", type=Path, default=Path("eval/retrieval_cases.jsonl"))
     parser.add_argument("--output-root", type=Path, default=Path("eval/runs"))
     parser.add_argument("--baseline", type=Path, help="Previous run's retrieval_metrics.json")
-    parser.add_argument("--methods", nargs="+", choices=["bm25", "dense", "graph", "hybrid"], default=["bm25", "dense", "graph", "hybrid"])
+    parser.add_argument("--methods", nargs="+", choices=METHODS, default=["bm25", "dense", "graph", "hybrid"])
     parser.add_argument("--candidate-k", type=int, default=10)
     parser.add_argument("--k", type=int, choices=[1, 3, 5, 10], default=5)
-    parser.add_argument("--gate-method", choices=["bm25", "dense", "graph", "hybrid"], default="hybrid")
+    parser.add_argument("--gate-method", choices=METHODS, default="hybrid")
     parser.add_argument("--min-hit", type=float, default=0.0)
     parser.add_argument("--min-mrr", type=float, default=0.0)
     parser.add_argument("--max-p95-ms", type=float)

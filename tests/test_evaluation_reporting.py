@@ -69,3 +69,14 @@ def test_baseline_regression_gate(run, tmp_path):
     report = write_report(run, tmp_path, baseline=baseline, max_mrr_drop=0.1)
     assert report["status"] == "FAIL"
     assert report["comparison"]["deltas"][0]["regressed_queries"] == ["q1"]
+
+
+def test_baseline_rejects_changed_planner_configuration(run):
+    baseline = copy.deepcopy(run)
+    baseline["planner_configuration"] = {"provider": "OpenAILLMClient", "model": "model-a"}
+    run["planner_configuration"] = {"provider": "OpenAILLMClient", "model": "model-b"}
+    comparison = compare_runs(run, baseline, 5)
+    assert not comparison["compatible"]
+    assert "planner_configuration" in comparison["reason"]
+    run["planner_configuration"] = baseline["planner_configuration"].copy()
+    assert compare_runs(run, baseline, 5)["compatible"]

@@ -62,7 +62,7 @@ def compare_runs(current, baseline, k):
     validate_run(baseline)
     # Matching questions alone is insufficient for a fair change comparison.
     keys = ("cases_sha256", "corpus_sha256", "candidate_k", "graph_connected", "backend",
-            "index", "namespace", "embedding_model")
+            "index", "namespace", "embedding_model", "planner_configuration")
     mismatches = [key for key in keys if current.get(key) != baseline.get(key)]
     missing = [key for key in ("cases_sha256", "corpus_sha256", "embedding_model")
                if not current.get(key) or not baseline.get(key)]
